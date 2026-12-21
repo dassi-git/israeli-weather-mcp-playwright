@@ -1,11 +1,12 @@
 import asyncio
+import os
 from contextlib import AsyncExitStack
 from pathlib import Path
 import sys
 from typing import Optional
 
 from mcp import ClientSession, StdioServerParameters
-from mcp.client.stdio import stdio_client
+from mcp.client.stdio import get_default_environment, stdio_client
 
 
 class MCPClient:
@@ -26,8 +27,13 @@ class MCPClient:
 
         # Reuse the current interpreter so child MCP servers run in the same env.
         command = sys.executable
+        # The SDK passes servers only a minimal environment; forward the TLS
+        # opt-out too, but not secrets such as the API key.
+        env = get_default_environment()
+        if os.getenv("ALLOW_INSECURE_SSL"):
+            env["ALLOW_INSECURE_SSL"] = os.environ["ALLOW_INSECURE_SSL"]
         server_params = StdioServerParameters(
-            command=command, args=[server_script_path], env=None
+            command=command, args=[server_script_path], env=env
         )
 
         stdio_transport = await self._stdio_stack.enter_async_context(

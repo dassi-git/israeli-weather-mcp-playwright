@@ -1,3 +1,4 @@
+import os
 from typing import Any
 import httpx
 from mcp.server.fastmcp import FastMCP
@@ -11,10 +12,10 @@ USER_AGENT = "weather-app/1.0"
 async def make_nws_request(url: str) -> dict[str, Any] | None:
     """Make a request to the NWS API with proper error handling."""
     headers = {"User-Agent": USER_AGENT, "Accept": "application/geo+json"}
-    # Netfree SSL
-    transport = httpx.AsyncHTTPTransport(verify=False)
-    
-    async with httpx.AsyncClient(transport=transport) as client:
+    # Certificate checks stay on unless ALLOW_INSECURE_SSL=1 is set
+    verify = os.getenv("ALLOW_INSECURE_SSL") != "1"
+
+    async with httpx.AsyncClient(verify=verify) as client:
         try:
             response = await client.get(url, headers=headers, timeout=30.0)
             response.raise_for_status()

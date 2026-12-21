@@ -1,12 +1,12 @@
 [project]
-name = "mcp-client"
+name = "israeli-weather-mcp"
 version = "0.1.0"
-description = "Add your description here"
+description = "An MCP host that lets Claude read Israeli weather forecasts through a Playwright-driven browser"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "anthropic>=0.95.0",
-    "mcp>=1.27.0",
+    "mcp>=1.27.0,<2",  # mcp 2.x renamed FastMCP
     "python-dotenv>=1.2.2",
     "playwright>=1.44.0",
 ]

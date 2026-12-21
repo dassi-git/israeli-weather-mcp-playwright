@@ -396,7 +396,7 @@ wheels = [
 ]
 
 [[package]]
-name = "mcp-client"
+name = "israeli-weather-mcp"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
@@ -409,7 +409,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "anthropic", specifier = ">=0.95.0" },
-    { name = "mcp", specifier = ">=1.27.0" },
+    { name = "mcp", specifier = ">=1.27.0,<2" },
     { name = "playwright", specifier = ">=1.44.0" },
     { name = "python-dotenv", specifier = ">=1.2.2" },
 ]
