@@ -4,7 +4,10 @@ Ask in plain language, in Hebrew or in English ("What's the weather in Haifa tod
 
 Israel has no free public weather API like the US National Weather Service. So instead of calling an API, this project gives the model **browser tools** built with Playwright. The model decides when to open the site, search for the city, choose it and read the page, and then answers from what it read.
 
-<!-- DEMO: screen recording — a Hebrew question, the tool calls in the terminal, the browser moving through the site, and the final answer -->
+<p align="center">
+  <img src="docs/demo.gif" alt="Claude answers a Hebrew question about the weather in Haifa by calling the browser tools, shown next to the browser" width="900">
+</p>
+<p align="center"><sub>Demo with Hebrew and English subtitles · <a href="docs/demo.webm">sharper video (webm)</a></sub></p>
 
 ## How it works
 
