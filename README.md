@@ -28,7 +28,7 @@ flowchart LR
 |---|---|---|
 | Israel | `open_weather_forecast_israel` | Opens the forecast site in Chromium |
 | Israel | `enter_weather_forecast_city_israel` | Types the city name and waits for suggestions |
-| Israel | `select_weather_forecast_city_israel` | Picks the first suggestion and opens the city's forecast |
+| Israel | `select_weather_forecast_city_israel` | Picks the suggestion that matches the city (or the first one) and opens its forecast |
 | Israel | `read_weather_forecast_israel` | Returns the forecast text for the model to answer from |
 | USA | `get_alerts_in_USA` | Active weather alerts for a US state (NWS API) |
 | USA | `get_forecast_in_USA` | Forecast for a latitude and longitude (NWS API) |

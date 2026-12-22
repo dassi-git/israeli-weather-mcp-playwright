@@ -8,12 +8,16 @@ mcp = FastMCP("weather-Israel")
 
 FORECAST_URL = "https://www.weather2day.co.il/forecast"
 CITY_INPUT = "#city_search_forecast"
+# The site renders suggestions as <div>s in ".autocomplete-items"; the other
+# selectors cover the older markup.
+SUGGESTIONS = "#weather-location .autocomplete-items > div, #weather-location a, ul.autocomplete a, ul.ui-autocomplete li"
 
 playwright_instance: Any = None
 browser: Any = None
 page: Any = None
 pending_city_path: str | None = None
 pending_city_name: str | None = None
+typed_city: str | None = None
 
 
 async def get_page():
@@ -26,6 +30,20 @@ async def get_page():
         await page.goto(FORECAST_URL, wait_until="domcontentloaded")
         await page.wait_for_load_state("networkidle", timeout=15000)
     return page
+
+
+async def best_suggestion(suggestions):
+    """The first suggestion can be a place inside the city (e.g. a beach in
+    Haifa), so prefer the city itself: an exact match, then a name that starts
+    with the typed text (e.g. "תל אביב - יפו"), and only then the first one."""
+    if typed_city:
+        texts = [t.strip() for t in await suggestions.all_inner_texts()]
+        wanted = typed_city.strip()
+        for match in (lambda t: t == wanted, lambda t: t.startswith(wanted)):
+            for i, text in enumerate(texts):
+                if match(text):
+                    return suggestions.nth(i)
+    return suggestions.first
 
 
 @mcp.tool()
@@ -44,9 +62,11 @@ async def enter_weather_forecast_city_israel(city: str) -> str:
     try:
         current_page = await get_page()
         city_input = current_page.locator(CITY_INPUT)
+        global typed_city
+        typed_city = city
         await city_input.fill("")
         await city_input.press_sequentially(city, delay=50)
-        suggestions = current_page.locator("#weather-location a, ul.autocomplete a, ul.ui-autocomplete li")
+        suggestions = current_page.locator(SUGGESTIONS)
         try:
             await suggestions.first.wait_for(state="visible", timeout=10000)
             return f"City search entered: {city}. Suggestions are available."
@@ -87,11 +107,11 @@ async def enter_weather_forecast_city_israel(city: str) -> str:
 
 @mcp.tool()
 async def select_weather_forecast_city_israel() -> str:
-    """Select the first city suggestion and open its forecast page."""
+    """Select the suggestion matching the entered city (or the first one) and open its forecast page."""
     try:
         current_page = await get_page()
         global pending_city_path, pending_city_name
-        suggestion = current_page.locator("#weather-location a, ul.autocomplete a, ul.ui-autocomplete li").first
+        suggestion = await best_suggestion(current_page.locator(SUGGESTIONS))
         if await suggestion.count() and await suggestion.is_visible():
             selected_city = (await suggestion.inner_text()).strip()
             await suggestion.click()
